@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F6F1E9;
+    --surface: #FFFFFF;
+    --ink: #1F1A17;
+    --muted: #6B625A;
+    --line: #E7DED1;
+    --clair: #F0D9B5;        /* case claire de l'échiquier */
+    --fonce: #B58863;        /* case foncée de l'échiquier */
+    --accent: #7A4E2D;       /* noyer */
+    --accent-doux: #F5EBDD;
+    --blancs: #E3C08E;
+    --nulle: #A39B92;
+    --noirs: #2A2522;
+    --rayon: 18px;
+    --ombre: 0 1px 2px rgba(31, 26, 23, .04), 0 8px 24px rgba(31, 26, 23, .06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased; }
+  .page { max-width: 1120px; margin: 0 auto; padding: 8px 24px 40px; }
+
+  /* ---------- En-tête ---------- */
+  .barre { display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0 28px; }
+  .marque { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; }
+  .logo { width: 28px; height: 28px; border-radius: 7px; overflow: hidden;
+    display: grid; grid-template-columns: 1fr 1fr; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+  .logo span:nth-child(1), .logo span:nth-child(4) { background: var(--clair); }
+  .logo span:nth-child(2), .logo span:nth-child(3) { background: var(--fonce); }
+  .lien { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500;
+    padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+    transition: border-color .2s, color .2s; }
+  .lien:hover { color: var(--ink); border-color: var(--fonce); }
+
+  .hero { margin-bottom: 28px; }
+  .etiquette { display: inline-block; font-size: 13px; font-weight: 600; color: var(--accent);
+    background: var(--accent-doux); padding: 6px 12px; border-radius: 999px; margin-bottom: 14px; }
+  h1 { font-size: clamp(32px, 4.6vw, 48px); line-height: 1.08; letter-spacing: -.035em;
+    margin: 0 0 12px; font-weight: 800; }
+  .sous-titre { font-size: 17px; line-height: 1.55; color: var(--muted); margin: 0; max-width: 640px; }
+
+  /* ---------- Grille principale ---------- */
+  .grille { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 20px;
+    align-items: start; }
+  .carte { background: var(--surface); border: 1px solid var(--line); border-radius: var(--rayon);
+    box-shadow: var(--ombre); padding: 26px; }
+  .titre-carte { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 18px; }
+
+  /* Joueurs */
+  .joueur { display: grid; grid-template-columns: 52px 1fr; gap: 16px; align-items: center;
+    padding: 18px; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; }
+  .piece { width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center;
+    font-size: 32px; line-height: 1; }
+  .piece.b { background: var(--clair); color: var(--noirs); }
+  .piece.n { background: var(--fonce); color: var(--noirs); }
+  .nom-joueur { font-size: 15px; font-weight: 600; margin-bottom: 8px; display: flex;
+    justify-content: space-between; align-items: baseline; }
+  .nom-joueur small { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .stepper { display: flex; align-items: stretch; height: 48px; border: 1.5px solid var(--line);
+    border-radius: 12px; overflow: hidden; background: #FDFBF8; transition: border-color .2s, box-shadow .2s; }
+  .stepper:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(122, 78, 45, .12); }
+  .stepper button { width: 48px; border: 0; background: transparent; font-size: 22px; color: var(--ink);
+    cursor: pointer; font-family: inherit; transition: background .15s; }
+  .stepper button:hover { background: var(--accent-doux); }
+  .stepper input { flex: 1; min-width: 0; border: 0; border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line); text-align: center; font-size: 22px; font-weight: 700;
+    font-family: inherit; color: var(--ink); background: transparent; font-variant-numeric: tabular-nums;
+    outline: none; -moz-appearance: textfield; }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=range] { width: 100%; margin: 12px 0 0; accent-color: var(--accent); height: 4px; cursor: pointer; }
+
+  /* Cadence */
+  .section { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .libelle { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .aide { font-size: 13.5px; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
+  .puces { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .puce { border: 1.5px solid var(--line); background: var(--surface); border-radius: 999px;
+    padding: 9px 16px; font-size: 14.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+    color: var(--ink); transition: all .15s; font-variant-numeric: tabular-nums; }
+  .puce:hover { border-color: var(--fonce); }
+  .puce.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .champ label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .champ input { width: 100%; height: 46px; border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 0 14px; font-size: 17px; font-weight: 600; font-family: inherit; color: var(--ink);
+    background: #FDFBF8; outline: none; font-variant-numeric: tabular-nums; transition: border-color .2s, box-shadow .2s; }
+  .champ input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(122, 78, 45, .12); }
+
+  /* Interrupteur */
+  .ligne-inter { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .inter { position: relative; width: 50px; height: 30px; flex: none; }
+  .inter input { opacity: 0; width: 0; height: 0; }
+  .glissiere { position: absolute; inset: 0; background: #D9D1C6; border-radius: 999px; cursor: pointer; transition: background .2s; }
+  .glissiere::before { content: ""; position: absolute; width: 24px; height: 24px; left: 3px; top: 3px;
+    background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s; }
+  .inter input:checked + .glissiere { background: var(--accent); }
+  .inter input:checked + .glissiere::before { transform: translateX(20px); }
+  .inter input:focus-visible + .glissiere { box-shadow: 0 0 0 4px rgba(122, 78, 45, .2); }
+
+  /* ---------- Pronostic ---------- */
+  .pronostic { position: sticky; top: 16px; }
+  .verdict { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+  .verdict-nom { font-size: clamp(26px, 3.2vw, 34px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+  .verdict-pct { font-size: clamp(40px, 5vw, 56px); font-weight: 800; letter-spacing: -.04em; line-height: 1;
+    font-variant-numeric: tabular-nums; color: var(--accent); white-space: nowrap; }
+  .verdict-sous { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .barre-proba { display: flex; height: 16px; border-radius: 999px; overflow: hidden; gap: 3px; margin-bottom: 18px; }
+  .seg { height: 100%; transition: flex-basis .45s cubic-bezier(.2,.8,.2,1); min-width: 4px; }
+  .seg.white { background: var(--blancs); border-radius: 999px 0 0 999px; }
+  .seg.draw { background: var(--nulle); }
+  .seg.black { background: var(--noirs); border-radius: 0 999px 999px 0; }
+  .legende { display: grid; gap: 4px; margin-bottom: 22px; }
+  .item { display: grid; grid-template-columns: 14px 1fr auto; gap: 12px; align-items: center;
+    padding: 11px 14px; border-radius: 12px; transition: background .2s; }
+  .item.gagnant { background: var(--accent-doux); }
+  .point { width: 14px; height: 14px; border-radius: 50%; }
+  .point.white { background: var(--blancs); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+  .point.draw { background: var(--nulle); }
+  .point.black { background: var(--noirs); }
+  .item-nom { font-size: 15.5px; font-weight: 500; }
+  .item-pct { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .lecture { background: #FBF8F3; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .lecture p { margin: 0; font-size: 14.5px; line-height: 1.55; color: #3E3833; }
+  .lecture p + p { margin-top: 8px; }
+  .lecture strong { color: var(--ink); }
+  .fiab { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .jauge { flex: 1; height: 6px; background: #EDE6DC; border-radius: 999px; overflow: hidden; }
+  .jauge div { height: 100%; background: var(--fonce); border-radius: 999px; transition: width .45s; }
+  .fiab span { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .alerte { margin-top: 12px; font-size: 14px; line-height: 1.5; padding: 12px 14px; border-radius: 12px;
+    background: #FFF6E5; border: 1px solid #F1D9A8; color: #6A4A12; display: none; }
+  .alerte.visible { display: block; }
+
+  /* ---------- À propos ---------- */
+  .apropos { margin-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .apropos .carte { padding: 22px; box-shadow: none; }
+  .apropos h3 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .apropos p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+  .apropos strong { color: var(--ink); font-weight: 600; }
+  .pied { text-align: center; font-size: 13px; color: var(--muted); margin-top: 26px; }
+
+  @media (max-width: 860px) {
+    .grille, .apropos { grid-template-columns: 1fr; }
+    .pronostic { position: static; }
+    .page { padding: 4px 16px 32px; }
+    .carte { padding: 20px; }
+    .fiab { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+    .jauge { flex: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <header class="barre">
+    <div class="marque"><div class="logo"><span></span><span></span><span></span><span></span></div>Pronostic Échecs</div>
+    <a class="lien" href="https://github.com/abdullahmedvallbouka/echecs-qui-va-gagner" target="_blank" rel="noopener">Code source ↗</a>
+  </header>
+
+  <section class="hero">
+    <span class="etiquette">Projet final · Machine Learning</span>
+    <h1>Qui va gagner cette partie&nbsp;?</h1>
+    <p class="sous-titre">Indiquez le niveau des deux joueurs et la cadence de jeu. Le modèle estime les chances de chaque résultat, avant même le premier coup.</p>
+  </section>
+
+  <main class="grille">
+    <section class="carte">
+      <h2 class="titre-carte">La partie</h2>
+
+      <div class="joueur">
+        <div class="piece b" aria-hidden="true">♔&#xFE0E;</div>
+        <div>
+          <div class="nom-joueur">Joueur avec les Blancs <small>Classement Elo</small></div>
+          <div class="stepper">
+            <button type="button" data-cible="blanc" data-pas="-50" aria-label="Diminuer l'Elo des Blancs">−</button>
+            <input id="blanc" type="number" inputmode="numeric" min="600" max="2800" step="10" value="1650" aria-label="Elo des Blancs">
+            <button type="button" data-cible="blanc" data-pas="50" aria-label="Augmenter l'Elo des Blancs">+</button>
+          </div>
+          <input id="blanc-r" type="range" min="600" max="2800" step="10" value="1650" aria-label="Elo des Blancs">
+        </div>
+      </div>
+
+      <div class="joueur">
+        <div class="piece n" aria-hidden="true">♚&#xFE0E;</div>
+        <div>
+          <div class="nom-joueur">Joueur avec les Noirs <small>Classement Elo</small></div>
+          <div class="stepper">
+            <button type="button" data-cible="noir" data-pas="-50" aria-label="Diminuer l'Elo des Noirs">−</button>
+            <input id="noir" type="number" inputmode="numeric" min="600" max="2800" step="10" value="1550" aria-label="Elo des Noirs">
+            <button type="button" data-cible="noir" data-pas="50" aria-label="Augmenter l'Elo des Noirs">+</button>
+          </div>
+          <input id="noir-r" type="range" min="600" max="2800" step="10" value="1550" aria-label="Elo des Noirs">
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="libelle">Cadence</div>
+        <p class="aide">Temps de départ de chaque joueur, plus le temps ajouté à chaque coup.</p>
+        <div class="puces" id="puces">
+          <button type="button" class="puce" data-m="5" data-i="5">5 + 5</button>
+          <button type="button" class="puce" data-m="10" data-i="0">10 + 0</button>
+          <button type="button" class="puce" data-m="15" data-i="10">15 + 10</button>
+          <button type="button" class="puce" data-m="30" data-i="0">30 + 0</button>
+        </div>
+        <div class="deux">
+          <div class="champ"><label for="minutes">Minutes</label>
+            <input id="minutes" type="number" inputmode="numeric" min="0" max="180" value="10"></div>
+          <div class="champ"><label for="increment">Secondes ajoutées par coup</label>
+            <input id="increment" type="number" inputmode="numeric" min="0" max="180" value="0"></div>
+        </div>
+      </div>
+
+      <div class="section ligne-inter">
+        <div>
+          <div class="libelle">Partie classée</div>
+          <p class="aide" style="margin:0">Le résultat compte pour le classement des joueurs.</p>
+        </div>
+        <label class="inter"><input id="classee" type="checkbox" checked aria-label="Partie classée"><span class="glissiere"></span></label>
+      </div>
+    </section>
+
+    <section class="carte pronostic" aria-live="polite">
+      <h2 class="titre-carte">Pronostic</h2>
+      <div class="verdict">
+        <div>
+          <div class="verdict-nom" id="verdict-nom">—</div>
+          <div class="verdict-sous">résultat le plus probable</div>
+        </div>
+        <div class="verdict-pct" id="verdict-pct">—</div>
+      </div>
+
+      <div class="barre-proba">
+        <div class="seg white" id="seg-white"></div>
+        <div class="seg draw" id="seg-draw"></div>
+        <div class="seg black" id="seg-black"></div>
+      </div>
+
+      <div class="legende">
+        <div class="item" id="item-white"><span class="point white"></span><span class="item-nom">Victoire des Blancs</span><span class="item-pct" id="pct-white">—</span></div>
+        <div class="item" id="item-draw"><span class="point draw"></span><span class="item-nom">Partie nulle</span><span class="item-pct" id="pct-draw">—</span></div>
+        <div class="item" id="item-black"><span class="point black"></span><span class="item-nom">Victoire des Noirs</span><span class="item-pct" id="pct-black">—</span></div>
+      </div>
+
+      <div class="lecture">
+        <p id="phrase-ecart"></p>
+        <p id="phrase-nulle"></p>
+        <div class="fiab">
+          <div class="jauge"><div id="jauge"></div></div>
+          <span id="fiab-txt"></span>
+        </div>
+      </div>
+      <div class="alerte" id="alerte-1500">Un des joueurs est classé exactement 1 500 : c'est le classement de départ sur Lichess. Son vrai niveau est peut-être encore mal connu, le pronostic est donc moins sûr.</div>
+      <div class="alerte" id="alerte-cadence">Choisissez au moins une minute ou quelques secondes par coup.</div>
+    </section>
+  </main>
+
+  <section class="apropos">
+    <div class="carte">
+      <h3>Le projet</h3>
+      <p>Projet final du cours <strong>MLF110</strong>, Master DEML.<br>Par <strong>Aye Ehl Ahmed</strong> et <strong>Abdullah Bouka</strong>.</p>
+    </div>
+    <div class="carte">
+      <h3>Les données</h3>
+      <p><strong>19 113 parties</strong> jouées sur Lichess entre 2013 et 2017. Le modèle n'utilise que ce qu'on sait avant la partie.</p>
+    </div>
+    <div class="carte">
+      <h3>La fiabilité</h3>
+      <p>Bon résultat dans <strong>__ACCURACY__ %</strong> des parties de test. Très fiable quand l'écart de niveau est grand, beaucoup moins entre joueurs proches.</p>
+    </div>
+  </section>
+  <p class="pied">Les probabilités sont calculées par une régression logistique entraînée sur les parties Lichess.</p>
+</div>
+
+<script>
+/*__MODELE_JS__*/
+const M = /*__PARAMS__*/;
+const NOMS = { white: "Victoire des Blancs", draw: "Partie nulle", black: "Victoire des Noirs" };
+// Taux de bons pronostics sur le jeu de test selon l'écart absolu d'Elo (notebook, section 10.3)
+const FIABILITE = [[50, 42], [100, 48], [200, 59], [400, 73], [Infinity, 87]];
+
+const $ = (id) => document.getElementById(id);
+const borner = (v, a, b) => Math.min(b, Math.max(a, v));
+const pct = (p) => Math.round(p * 100) + "\u202F%";
+const fmt = (n) => n.toLocaleString("fr-FR");
+
+function lire() {
+  return {
+    blanc: borner(parseInt($("blanc").value) || 600, 600, 2800),
+    noir: borner(parseInt($("noir").value) || 600, 600, 2800),
+    minutes: borner(parseInt($("minutes").value) || 0, 0, 180),
+    increment: borner(parseInt($("increment").value) || 0, 0, 180),
+    classee: $("classee").checked,
+  };
+}
+
+function maj() {
+  const e = lire();
+  document.querySelectorAll(".puce").forEach((p) =>
+    p.classList.toggle("active", +p.dataset.m === e.minutes && +p.dataset.i === e.increment));
+
+  const sansTemps = e.minutes === 0 && e.increment === 0;
+  $("alerte-cadence").classList.toggle("visible", sansTemps);
+  if (sansTemps) return;
+
+  const r = predire(M, e);
+  $("verdict-nom").textContent = NOMS[r.prediction];
+  $("verdict-pct").textContent = pct(r.proba[r.prediction]);
+  for (const c of ["white", "draw", "black"]) {
+    $("seg-" + c).style.flex = "0 0 calc(" + (r.proba[c] * 100).toFixed(2) + "% - 2px)";
+    $("pct-" + c).textContent = pct(r.proba[c]);
+    $("item-" + c).classList.toggle("gagnant", c === r.prediction);
+  }
+
+  const ecart = Math.abs(r.diff);
+  $("phrase-ecart").innerHTML = r.diff === 0
+    ? "Les deux joueurs ont <strong>exactement le même classement</strong> : la partie s'annonce très ouverte."
+    : "Les " + (r.diff > 0 ? "Blancs" : "Noirs") + " ont <strong>" + fmt(ecart) +
+      " points de plus</strong>. C'est l'élément qui pèse le plus dans le pronostic.";
+  $("phrase-nulle").innerHTML = r.prediction === "draw"
+    ? "Joueurs proches et expérimentés : la nulle devient le scénario le plus probable, même si elle reste rare dans la réalité."
+    : "";
+  $("phrase-nulle").style.display = r.prediction === "draw" ? "" : "none";
+
+  const taux = FIABILITE.find(([seuil]) => ecart <= seuil)[1];
+  $("jauge").style.width = taux + "%";
+  $("fiab-txt").textContent = "Juste dans " + taux + "\u202F% des cas comparables";
+  $("alerte-1500").classList.toggle("visible", e.blanc === 1500 || e.noir === 1500);
+}
+
+function lier(id) {
+  const champ = $(id), curseur = $(id + "-r");
+  champ.addEventListener("input", () => { curseur.value = champ.value; maj(); });
+  champ.addEventListener("change", () => { champ.value = borner(parseInt(champ.value) || 600, 600, 2800); curseur.value = champ.value; maj(); });
+  curseur.addEventListener("input", () => { champ.value = curseur.value; maj(); });
+}
+lier("blanc"); lier("noir");
+
+document.querySelectorAll(".stepper button").forEach((b) => b.addEventListener("click", () => {
+  const champ = $(b.dataset.cible);
+  champ.value = borner((parseInt(champ.value) || 0) + +b.dataset.pas, 600, 2800);
+  $(b.dataset.cible + "-r").value = champ.value;
+  maj();
+}));
+document.querySelectorAll(".puce").forEach((p) => p.addEventListener("click", () => {
+  $("minutes").value = p.dataset.m; $("increment").value = p.dataset.i; maj();
+}));
+["minutes", "increment"].forEach((id) => $(id).addEventListener("input", maj));
+$("classee").addEventListener("change", maj);
+maj();
+
+</script>
+</body>
+</html>
